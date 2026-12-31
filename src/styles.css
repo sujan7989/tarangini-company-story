@@ -614,3 +614,120 @@ tr.is-missing td { color: var(--muted); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash__issue dl { grid-template-columns: 1fr; }
 }
+
+/* ---------- dashboard, in the story page's type ---------- */
+
+.chart__gap-tick { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+.chart__gap-note {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  fill: var(--muted);
+  text-anchor: middle;
+}
+
+.dash__head { border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 0; }
+.dash__title { font-family: var(--serif); font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -0.02em; }
+
+.kpis { gap: 0; border-bottom: 1px solid var(--rule); }
+
+.kpi {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 16px 22px 20px;
+  background: transparent;
+}
+
+.kpi:first-child { padding-left: 0; }
+.kpi--warn { border-top-color: var(--warn); }
+
+.kpi__label {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.kpi__value {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.kpi__note { font-family: var(--sans); font-size: 12.5px; color: var(--muted); }
+
+.dash__panel {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: clamp(20px, 2.6vw, 30px) 0 0;
+  margin-bottom: 0;
+  background: transparent;
+}
+
+.dash__h2 {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 28px);
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+.dash__count {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.dash__table thead th {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+}
+
+.dash__table tbody th {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.dash__table tbody td { font-family: var(--sans); }
+
+.dash__issue summary { padding: 14px 0; }
+.dash__issue-title { font-family: var(--serif); font-size: 17px; font-weight: 400; }
+.dash__issue dt { font-family: var(--sans); letter-spacing: 0.1em; }
+.dash__issue dd { font-family: var(--sans); }
+
+.tag { font-family: var(--sans); letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; }
+
+/* ---------- dashboard motion (dashboard only) ---------- */
+
+.dash__panel {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.dash__panel.is-in { opacity: 1; transform: none; }
+
+.dash .chart__bar-group rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: barGrow 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes barGrow {
+  from { transform: scaleY(0.02); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash__panel { opacity: 1; transform: none; transition: none; }
+  .dash .chart__bar-group rect { animation: none; }
+}

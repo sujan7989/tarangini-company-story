@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import filed from './data/filings.json';
 import empty from './data/fixtures/empty.js';
 import messy from './data/fixtures/messy.js';
@@ -19,6 +19,68 @@ const NAV = [
   ['/#ai', 'How I built it'],
   ['/dashboard', 'Dashboard'],
 ];
+
+
+const REDUCED = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Counts a figure up once on mount, keeping its prefix, suffix and decimals.
+function CountUp({ value }) {
+  const match = String(value).match(/^([^\d\u2212-]*)([\u2212-]?\d[\d,]*\.?\d*)(.*)$/);
+  const [shown, setShown] = useState(() => (match && !REDUCED() ? null : value));
+
+  useEffect(() => {
+    if (!match || REDUCED()) {
+      setShown(value);
+      return undefined;
+    }
+    const [, prefix, digits, suffix] = match;
+    const target = Number(digits.replace(/,/g, '').replace('\u2212', '-'));
+    const decimals = (digits.split('.')[1] || '').length;
+    const start = performance.now();
+    let frame;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 500);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = target * eased;
+      setShown(prefix + current.toFixed(decimals) + suffix);
+      if (t < 1) frame = requestAnimationFrame(step);
+      else setShown(value);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <>{shown === null ? value : shown}</>;
+}
+
+// Reveals a section once, the first time it comes into view.
+function useReveal() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    if (REDUCED() || typeof IntersectionObserver === 'undefined') {
+      node.classList.add('is-in');
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
 
 function inr(value) {
   const sign = value < 0 ? '−' : '';
@@ -43,6 +105,9 @@ export default function Dashboard() {
   const read = useMemo(() => readFilings(source), [source]);
   const issues = useMemo(() => findIssues(read), [read]);
   const story = useMemo(() => buildStory(read, issues), [read, issues]);
+  const revealChart = useReveal();
+  const revealTable = useReveal();
+  const revealIssues = useReveal();
   const filled = read.series.filter((year) => !year.missing);
   const flagged = filled.filter((year) => year.daysLate > 45 || year.corrected);
 
@@ -103,13 +168,17 @@ export default function Dashboard() {
               {story.stats.map((stat) => (
                 <div className="kpi" key={stat.label}>
                   <p className="kpi__label">{stat.label}</p>
-                  <p className="kpi__value">{stat.value}</p>
+                  <p className="kpi__value">
+                    <CountUp value={stat.value} />
+                  </p>
                   <p className="kpi__note">{stat.note}</p>
                 </div>
               ))}
               <div className="kpi kpi--warn">
                 <p className="kpi__label">Flagged years</p>
-                <p className="kpi__value">{flagged.length}</p>
+                <p className="kpi__value">
+                  <CountUp value={String(flagged.length)} />
+                </p>
                 <p className="kpi__note">
                   {flagged.length === 0
                     ? 'Nothing late or corrected'
@@ -118,12 +187,12 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <section className="dash__panel">
+            <section className="dash__panel" ref={revealChart}>
               <h2 className="dash__h2">Revenue and profit</h2>
               <MoneyChart series={read.series} gapAsTick />
             </section>
 
-            <section className="dash__panel">
+            <section className="dash__panel" ref={revealTable}>
               <h2 className="dash__h2">Every year, as filed</h2>
               <div className="dash__tablewrap">
                 <table className="dash__table">
@@ -170,7 +239,7 @@ export default function Dashboard() {
               </div>
             </section>
 
-            <section className="dash__panel">
+            <section className="dash__panel" ref={revealIssues}>
               <h2 className="dash__h2">
                 Data problems <span className="dash__count">{issues.length}</span>
               </h2>
