@@ -120,7 +120,7 @@ export default function Dashboard() {
 
             <section className="dash__panel">
               <h2 className="dash__h2">Revenue and profit</h2>
-              <MoneyChart series={read.series} />
+              <MoneyChart series={read.series} gapAsTick />
             </section>
 
             <section className="dash__panel">
