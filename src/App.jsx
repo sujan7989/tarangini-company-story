@@ -54,6 +54,7 @@ export default function App() {
           <a href="#problems">The problems</a>
           <a href="#decisions">Decisions</a>
           <a href="#ai">How I built it</a>
+          <a href="/dashboard">Dashboard</a>
         </nav>
         <label className="dataset">
           <span className="dataset__label">Data</span>
