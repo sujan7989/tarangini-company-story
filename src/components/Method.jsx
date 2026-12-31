@@ -29,43 +29,45 @@ const RULES = [
 
 export default function Method({ read, dataset }) {
   return (
-    <section className="section section--method" id="method">
+    <section className="section section--tight" id="method">
       <div className="section__head">
-        <h2>How we read the numbers</h2>
-        <p>
-          Six rules decide every figure on this page. They are written down so a
-          reader can disagree with one and know exactly what it changed.
-        </p>
+        <h2>How the numbers are read</h2>
+        <p>Six rules decide every figure on this page, written down so you can disagree with one.</p>
       </div>
 
-      <ol className="rules">
-        {RULES.map((rule) => (
-          <li key={rule.title}>
-            <h3>{rule.title}</h3>
-            <p>{rule.body}</p>
-          </li>
-        ))}
-      </ol>
-
-      {read.notes.unusable.length > 0 && (
-        <div className="dropped">
-          <h3>Rows this page could not use</h3>
-          <ul>
-            {read.notes.unusable.map((row) => (
-              <li key={`${row.label}-${row.reason}`}>
-                <strong>{row.label}</strong> — {row.reason}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <details className="rules-block">
+        <summary>The six rules</summary>
+        <ol className="rules">
+          {RULES.map((rule) => (
+            <li key={rule.title}>
+              <h3>{rule.title}</h3>
+              <p>{rule.body}</p>
+            </li>
+          ))}
+        </ol>
+        {read.notes.unusable.length > 0 && (
+          <div className="dropped">
+            <h3>Rows this page could not use</h3>
+            <ul>
+              {read.notes.unusable.map((row) => (
+                <li key={`${row.label}-${row.reason}`}>
+                  <strong>{row.label}</strong> — {row.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </details>
 
       <div className="robust">
-        <h3>The same page on a broken file</h3>
+        <h3>The same page on a bad file</h3>
         <p>
-          A file like this is rarely clean. These links run the same pipeline on
-          three other inputs, so you can see what happens when the data is empty,
-          wrong, or much longer.
+          This page is one fixed file with no server behind it. The code that reads it is
+          written for the general case, so these links run it on an empty file, a broken one
+          and a thirty-five-year one. An empty file gets a calm page saying what is missing
+          instead of a blank chart. A record that makes no sense becomes a finding instead of
+          disappearing. A long file stays readable, with the year list and the chart holding
+          their shape.
         </p>
         <ul className="robust__links">
           <li>
