@@ -32,6 +32,11 @@ export default function App() {
           A company&rsquo;s story
         </a>
         <p className="masthead__note">
+          {dataset !== 'filed' && (
+            <a className="masthead__back" href="./">
+              Back to Tarangini&rsquo;s page
+            </a>
+          )}
           {read.filings.length === 0
             ? 'No filings on file'
             : `${read.filings.length} filings on file`}{' '}
@@ -102,7 +107,7 @@ export default function App() {
           </>
         )}
 
-        <Method read={read} dataset={dataset} />
+        {!story.empty && <Method read={read} dataset={dataset} />}
       </main>
 
       <footer className="footer">
@@ -136,6 +141,9 @@ function EmptyState({ read }) {
         <p>
           A list of filings, each with a form name and a date, and for every year an
           Accounts filing with revenue, profit and the unit they are written in.
+        </p>
+        <p className="empty-note__back">
+          <a href="./">See the page with a real file: Tarangini Packaging</a>
         </p>
       </div>
     </section>
