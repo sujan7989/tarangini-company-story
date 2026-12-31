@@ -163,9 +163,6 @@ function ProfitChart({ series, narrow }) {
       aria-label="Profit by financial year"
     >
       <line x1="0" y1={zeroY} x2={W} y2={zeroY} className="chart__zero" />
-      <text x="0" y={zeroY - 6} className="chart__axis-label">
-        profit
-      </text>
 
       {series.map((year, index) => {
         const x = 8 + index * band + (band - barW) / 2;
