@@ -34,7 +34,7 @@ function layout(series, width) {
   };
 }
 
-export default function MoneyChart({ series }) {
+export default function MoneyChart({ series, gapAsTick = false }) {
   const narrow = useNarrow();
   if (series.length === 0) return null;
 
@@ -54,13 +54,13 @@ export default function MoneyChart({ series }) {
           <i className="key key--corrected" /> Unit corrected
         </span>
       </figcaption>
-      <RevenueChart series={series} narrow={narrow} />
+      <RevenueChart series={series} narrow={narrow} gapAsTick={gapAsTick} />
       <ProfitChart series={series} narrow={narrow} />
     </figure>
   );
 }
 
-function RevenueChart({ series, narrow }) {
+function RevenueChart({ series, narrow, gapAsTick }) {
   const W = narrow ? 380 : 780;
   const H = narrow ? 300 : 250;
   const top = 34;
@@ -94,9 +94,30 @@ function RevenueChart({ series, narrow }) {
         const labelX = 8 + index * band + band / 2;
         const showLabel = index % labelEvery === 0 || index === series.length - 1;
         if (year.missing) {
+          if (!gapAsTick) {
+            return (
+              <g key={year.fy}>
+                <rect x={x} y={top} width={barW} height={plotH} className="chart__missing" rx="2" />
+                {showLabel && (
+                  <text x={labelX} y={H - 8} className="chart__year chart__year--missing">
+                    {fyShort(year.fy)}
+                  </text>
+                )}
+              </g>
+            );
+          }
           return (
             <g key={year.fy}>
-              <rect x={x} y={top} width={barW} height={plotH} className="chart__missing" rx="2" />
+              <line
+                x1={x}
+                x2={x + barW}
+                y1={top + plotH}
+                y2={top + plotH}
+                className="chart__gap-tick"
+              />
+              <text x={labelX} y={top + plotH - 10} className="chart__gap-note">
+                no accounts
+              </text>
               {showLabel && (
                 <text x={labelX} y={H - 8} className="chart__year chart__year--missing">
                   {fyShort(year.fy)}
